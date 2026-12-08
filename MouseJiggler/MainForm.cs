@@ -268,6 +268,19 @@ public partial class MainForm : Form
   /// </summary>
   protected override void OnPaintBackground (PaintEventArgs e) => Theme.PaintFormBackground (this, e.Graphics);
 
+  // WS_EX_COMPOSITED: Windows paints the whole window (form + every control) off-screen in one pass
+  // and shows the finished picture. Without it, each see-through control repaints the gradient and
+  // then itself, one after another, so showing the window looked like the screen was being rebuilt.
+  protected override CreateParams CreateParams
+  {
+    get
+    {
+      var cp = base.CreateParams;
+      cp.ExStyle |= 0x02000000; // WS_EX_COMPOSITED
+      return cp;
+    }
+  }
+
   private void ApplyPalette ()
   {
     var f = this.panelSettings.Width / 309f;
