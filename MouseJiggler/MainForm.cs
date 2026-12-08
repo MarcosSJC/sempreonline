@@ -645,8 +645,9 @@ public partial class MainForm : Form
 
   private void MinimizeToTray ()
   {
+    // Just hide: a hidden window has no taskbar button. Toggling ShowInTaskbar here would make
+    // WinForms destroy and rebuild the whole window on every restore (slow, visible "remount").
     this.Visible = false;
-    this.ShowInTaskbar = false;
     this.niTray.Visible = true;
 
     this.UpdateNotificationAreaText ();
@@ -655,7 +656,6 @@ public partial class MainForm : Form
   private void RestoreFromTray ()
   {
     this.Visible = true;
-    this.ShowInTaskbar = true;
     if (this.WindowState == FormWindowState.Minimized)
       this.WindowState = FormWindowState.Normal;
     this.Activate ();
