@@ -297,7 +297,8 @@ namespace ArkaneSystems.MouseJiggler
       this.niTray.ContextMenuStrip = this.trayMenu;
       this.niTray.Icon = (System.Drawing.Icon)resources.GetObject ("niTray.Icon");
       this.niTray.Text = resources.GetString ("niTray.Text");
-      this.niTray.MouseClick += this.niTray_MouseClick;
+      this.niTray.MouseDown += this.niTray_MouseDown;
+      this.niTray.MouseUp += this.niTray_MouseUp;
       // 
       // MainForm
       // 

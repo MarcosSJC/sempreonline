@@ -636,10 +636,44 @@ public partial class MainForm : Form
 
   private void niTray_DoubleClick (object sender, EventArgs e) => this.RestoreFromTray ();
 
-  // A single left click on the notification-area icon opens the window (right click still shows the menu).
-  private void niTray_MouseClick (object? sender, MouseEventArgs e)
+  // A single left click on the notification-area icon hides the window if it is open and in front;
+  // otherwise (hidden, minimized or behind other windows) it brings it to the front.
+  // Right click still shows the menu.
+  //
+  // Clicking the icon itself takes the focus away from the window (the taskbar becomes active), so
+  // "was in front" is decided when the button goes down: the window is active, or it lost the focus
+  // a moment ago because of this very click.
+  //
+  // The action runs on MouseUp, not MouseClick: Windows reports a second quick click as a
+  // double-click, and WinForms then skips MouseClick, so every other fast click did nothing.
+  private long _lastDeactivated;
+  private bool _wasInFrontOnTrayDown;
+
+  protected override void OnDeactivate (EventArgs e)
   {
-    if (e.Button == MouseButtons.Left)
+    this._lastDeactivated = Environment.TickCount64;
+    base.OnDeactivate (e);
+  }
+
+  private void niTray_MouseDown (object? sender, MouseEventArgs e)
+  {
+    if (e.Button != MouseButtons.Left)
+      return;
+
+    var justDeactivated = Environment.TickCount64 - this._lastDeactivated < 500;
+    this._wasInFrontOnTrayDown = this.Visible &&
+                                 this.WindowState != FormWindowState.Minimized &&
+                                 (Form.ActiveForm == this || justDeactivated);
+  }
+
+  private void niTray_MouseUp (object? sender, MouseEventArgs e)
+  {
+    if (e.Button != MouseButtons.Left)
+      return;
+
+    if (this._wasInFrontOnTrayDown)
+      this.MinimizeToTray ();
+    else
       this.RestoreFromTray ();
   }
 
@@ -658,6 +692,9 @@ public partial class MainForm : Form
     this.Visible = true;
     if (this.WindowState == FormWindowState.Minimized)
       this.WindowState = FormWindowState.Normal;
+    // Make sure it really comes on top of other windows, even if Windows refuses the focus change.
+    this.TopMost = true;
+    this.TopMost = false;
     this.Activate ();
     // The notification-area icon stays visible while the window is open.
   }
